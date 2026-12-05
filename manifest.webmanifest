@@ -1,0 +1,16 @@
+{
+  "name": "大学入試カレンダー",
+  "short_name": "入試カレンダー",
+  "description": "受験する大学・学部を選ぶと、出願・試験・合格発表・手続の日程をカレンダーにまとめます。",
+  "lang": "ja",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f3f6fa",
+  "theme_color": "#0b4ea2",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

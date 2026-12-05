@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>大学入試カレンダー</title>
+<meta name="description" content="受験する大学・学部を選ぶと、出願・試験・合格発表・手続の日程をカレンダーにまとめます。">
+<meta name="theme-color" content="#0b4ea2">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="入試カレンダー">
+<link rel="stylesheet" href="common.css">
+<style>
+  .results { list-style: none; margin-top: 8px; }
+  .results li + li { border-top: 1px solid var(--line); }
+  .results button { width: 100%; text-align: left; background: none; border: 0; padding: 10px 6px; display: flex; gap: 8px; align-items: center; }
+  .results button:hover, .results button:focus-visible { background: var(--brand-weak); }
+  .results .name { font-weight: 700; }
+  .prog { display: grid; grid-template-columns: auto 1fr; gap: 10px; padding: 10px 4px; border-bottom: 1px dashed var(--line); align-items: start; cursor: pointer; }
+  .prog input { margin-top: 4px; width: 18px; height: 18px; }
+  .prog .f { font-weight: 700; }
+  .prog .s { font-size: 12px; color: var(--muted); }
+  .fac-h { font-size: 13px; background: #f7f9fc; padding: 6px 8px; margin-top: 10px; border-radius: 4px; }
+  .mine { list-style: none; }
+  .mine li { display: grid; grid-template-columns: 1fr auto; gap: 8px; padding: 10px 0; border-bottom: 1px dashed var(--line); }
+  .mine li:last-child { border-bottom: 0; }
+  .mine .u { font-weight: 700; color: var(--brand); }
+  .mine .s { font-size: 12px; color: var(--muted); }
+  .layout { display: grid; gap: 16px; grid-template-columns: 300px minmax(0, 1fr); align-items: start; }
+  @media (max-width: 900px) { .layout { grid-template-columns: 1fr; } }
+  .shared-bar { background: #e8f0fa; border: 1px solid #b8cdea; border-radius: 8px; padding: 10px 14px; margin-bottom: 16px; display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .shared-bar strong { flex: 1; min-width: 200px; }
+  #qr { display: block; margin: 8px auto; width: 240px; height: 240px; image-rendering: pixelated; background: #fff; }
+  .share-url { width: 100%; font-size: 12px; }
+  .site-header { padding-top: max(10px, env(safe-area-inset-top)); }
+  .footer { text-align: center; font-size: 11px; color: var(--muted); padding: 24px 16px 40px; }
+  .footer a { color: inherit; }
+</style>
+</head>
+<body>
+<header class="site-header">
+  <div class="mini-logo" aria-hidden="true">山手<small>YAMATE</small></div>
+  <div><h1>大学入試カレンダー</h1><div class="sub" id="updated"></div></div>
+  <span class="spacer"></span>
+  <button class="link-btn" id="installBtn" hidden>ホーム画面に追加</button>
+  <button class="link-btn" id="shareBtn">共有・引き継ぎ</button>
+</header>
+
+<main class="wrap">
+  <div class="shared-bar no-print" id="sharedBar" hidden>
+    <strong>共有されたカレンダーを表示しています（このスマホの予定はまだ変わっていません）</strong>
+    <button class="btn primary small" id="adoptShared">このスマホに保存</button>
+    <button class="btn small" id="closeShared">閉じて自分の予定に戻る</button>
+  </div>
+  <p class="note no-print" style="margin-bottom:16px">日程は各大学の公表情報をもとにしていますが、変わることがあります。<strong>出願の前に必ず大学の募集要項で確認してください。</strong>選んだ大学はこのスマホ（ブラウザ）の中だけに保存され、どこにも送信されません。</p>
+  <div class="layout">
+    <div class="no-print" id="editArea">
+      <section class="panel">
+        <div class="panel-head"><h2>受験する大学を追加</h2></div>
+        <div class="panel-body">
+          <input class="input" id="q" type="search" placeholder="大学名を入力（例：明治、よこはま、ICU）" autocomplete="off" aria-label="大学名">
+          <ul class="results" id="results"></ul>
+          <p class="muted" id="hint" style="margin-top:8px"></p>
+        </div>
+      </section>
+      <section class="panel">
+        <div class="panel-head"><h2>選んだ受験校</h2></div>
+        <div class="panel-body">
+          <ul class="mine" id="mine"></ul>
+          <div class="row" style="margin-top:12px">
+            <button class="btn small" id="addCustom">＋ 予定を自分で追加</button>
+            <label class="muted" style="display:flex;gap:4px;align-items:center"><input type="checkbox" id="showCommon"> 共通テストの日程も表示</label>
+          </div>
+        </div>
+      </section>
+    </div>
+    <section class="panel" id="cal"></section>
+  </div>
+</main>
+<footer class="footer no-print">
+  山手学院 大学入試カレンダー<br>
+  <button class="link-btn" id="clearAll" style="color:var(--muted)">このスマホの予定をすべて消す</button>
+</footer>
+
+<!-- 学部・方式を選ぶ -->
+<dialog id="progDlg" class="wide">
+  <form method="dialog" id="progForm">
+    <div class="dlg-head"><h3 id="progTitle"></h3><button type="button" class="close" data-close aria-label="閉じる">×</button></div>
+    <div class="dlg-body">
+      <p class="muted" id="progMeta"></p>
+      <input class="input" id="progFilter" type="search" placeholder="学部名・方式で絞り込み" style="margin:10px 0" aria-label="学部名・方式で絞り込み">
+      <div id="progList"></div>
+    </div>
+    <div class="dlg-foot"><span class="muted" id="progCount" style="margin-right:auto"></span><button type="button" class="btn" data-close>キャンセル</button><button class="btn primary">カレンダーに反映</button></div>
+  </form>
+</dialog>
+
+<!-- 自分で予定を追加 -->
+<dialog id="customDlg">
+  <form method="dialog" id="customForm">
+    <div class="dlg-head"><h3>予定を自分で追加</h3><button type="button" class="close" data-close aria-label="閉じる">×</button></div>
+    <div class="dlg-body">
+      <p class="muted" style="margin-bottom:12px">一覧にない大学や、ほかの予定を追加できます。</p>
+      <label class="field"><span>大学名・予定の名前</span><input class="input" id="cTitle" required maxlength="60"></label>
+      <label class="field"><span>種類</span><select class="input" id="cKind"></select></label>
+      <label class="field"><span>日付</span><input class="input" id="cDate" type="date" required min="2026-09-01" max="2027-04-30"></label>
+      <label class="field"><span>メモ（任意）</span><input class="input" id="cNote" maxlength="100"></label>
+    </div>
+    <div class="dlg-foot"><button type="button" class="btn" data-close>キャンセル</button><button class="btn primary">追加</button></div>
+  </form>
+</dialog>
+
+<!-- 共有・引き継ぎ -->
+<dialog id="shareDlg">
+  <div class="dlg-head"><h3>共有・引き継ぎ</h3><button type="button" class="close" data-close aria-label="閉じる">×</button></div>
+  <div class="dlg-body">
+    <p class="muted" style="margin-bottom:8px">このリンクを開くと、同じカレンダーが表示されます。先生に見せるときや、スマホを買い替えたときの引き継ぎに使えます。名前は入っていません。</p>
+    <canvas id="qr" width="240" height="240" aria-label="共有用QRコード"></canvas>
+    <p class="muted" id="qrNote" style="text-align:center"></p>
+    <input class="input share-url" id="shareUrl" readonly aria-label="共有リンク">
+    <div class="row" style="margin-top:10px;justify-content:center">
+      <button class="btn primary" id="shareNative" hidden>LINEなどで送る</button>
+      <button class="btn" id="copyUrl">リンクをコピー</button>
+    </div>
+  </div>
+</dialog>
+
+<script src="app.js"></script>
+<script src="qr.js"></script>
+<script src="pwa.js"></script>
+</body>
+</html>
