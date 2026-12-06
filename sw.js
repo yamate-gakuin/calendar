@@ -1,6 +1,6 @@
 // オフラインでも開けるようにする Service Worker
 // VERSION は build_data.py が中身に合わせて自動で書き換える（変わると古いキャッシュを捨てる）
-const VERSION = "54adc8ff2b";
+const VERSION = "41a1aa1f0f";
 const CACHE = `nyushi-${VERSION}`;
 const FILES = ["./", "index.html", "common.css", "app.js", "qr.js", "pwa.js", "universities.json",
   "univ.html", "univ.js", "details.json", "manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png", "icons/apple-touch-icon.png"];
