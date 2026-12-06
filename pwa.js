@@ -79,7 +79,7 @@
     const hits = App.searchUniversities(q).slice(0, 30);
     $("#results").innerHTML = hits.map((u) => {
       const n = mine.selections.filter((pid) => DB.programs[pid]?.univ === u).length;
-      return `<li><button type="button" data-univ="${esc(u.id)}"><span class="name">${esc(u.name)}</span><span class="badge ${esc(u.type)}">${esc(u.type)}</span><span class="muted">${esc(u.pref)}</span>${n ? `<span class="badge" style="margin-left:auto">${n}件選択中</span>` : ""}</button></li>`;
+      return `<li><button type="button" data-univ="${esc(u.id)}"><span class="name">${esc(u.name)}</span><span class="badge ${esc(u.type)}">${esc(u.type)}</span><span class="muted">${esc(u.pref)}</span>${n ? `<span class="badge" style="margin-left:auto">${n}件選択中</span>` : ""}</button><a class="more" href="univ.html?id=${encodeURIComponent(u.id)}">科目・結果</a></li>`;
     }).join("");
     $("#hint").textContent = q && !hits.length
       ? "見つかりませんでした。まだ収録していない大学は「予定を自分で追加」で入れられます。"
@@ -93,7 +93,8 @@
   function openUniv(id) {
     current = DB.universities.find((u) => u.id === id);
     $("#progTitle").innerHTML = `${esc(current.name)} <span class="badge ${esc(current.type)}">${esc(current.type)}</span>`;
-    $("#progMeta").innerHTML = `受験する学部・方式にチェックしてください。（${esc(current.checked)} 確認${current.url ? `・<a href="${esc(current.url)}" target="_blank" rel="noopener noreferrer">大学の入試情報</a>` : ""}）${current.notes ? "<br>" + esc(current.notes) : ""}`;
+    $("#progMeta").innerHTML = `受験する学部・方式にチェックしてください。（${esc(current.checked)} 確認${current.url ? `・<a href="${esc(current.url)}" target="_blank" rel="noopener noreferrer">大学の入試情報</a>` : ""}）${current.notes ? "<br>" + esc(current.notes) : ""}
+      <br><a href="univ.html?id=${encodeURIComponent(current.id)}"><b>受験科目・配点・前年度の入試結果を見る →</b></a>`;
     $("#progFilter").value = "";
     const sel = new Set(mine.selections), groups = [];
     current.programs.forEach((p) => {
@@ -140,7 +141,8 @@
     const html = p0.selections.map((pid) => {
       const p = DB.programs[pid];
       return p
-        ? `<li><div><div class="u">${esc(p.univ.name)}</div><div class="s">${esc(p.faculty)}／${esc(p.method)}</div><div class="s">${esc(App.programSummary(p))}</div>${dayPicker(pid, p)}</div>
+        ? `<li><div><div class="u">${esc(p.univ.name)}</div><div class="s">${esc(p.faculty)}／${esc(p.method)}</div><div class="s">${esc(App.programSummary(p))}</div>
+            <div class="s"><a href="univ.html?id=${encodeURIComponent(p.univ.id)}&p=${encodeURIComponent(pid)}">科目・配点・入試結果 →</a></div>${dayPicker(pid, p)}</div>
             <div class="row" style="align-items:start"><button class="btn small" data-edit="${esc(p.univ.id)}">変更</button><button class="btn small danger" data-del="${esc(pid)}">削除</button></div></li>`
         : `<li><div><div class="u">（日程データが更新されて見つからなくなった項目）</div><div class="s">もう一度選び直してください</div></div><button class="btn small danger" data-del="${esc(pid)}">削除</button></li>`;
     }).join("") + p0.custom.map((c) =>

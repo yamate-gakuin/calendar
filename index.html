@@ -15,7 +15,10 @@
 <style>
   .results { list-style: none; margin-top: 8px; }
   .results li + li { border-top: 1px solid var(--line); }
-  .results button { width: 100%; text-align: left; background: none; border: 0; padding: 10px 6px; display: flex; gap: 8px; align-items: center; }
+  .results li { display: flex; align-items: center; gap: 4px; }
+  .results .more { font-size: 11px; color: var(--button); white-space: nowrap; padding: 4px 6px; }
+  .mine a { color: var(--button); }
+  .results button { flex: 1; min-width: 0; text-align: left; background: none; border: 0; padding: 10px 6px; display: flex; gap: 8px; align-items: center; }
   .results button:hover, .results button:focus-visible { background: var(--brand-weak); }
   .results .name { font-weight: 700; }
   .prog { display: grid; grid-template-columns: auto 1fr; gap: 10px; padding: 10px 4px; border-bottom: 1px dashed var(--line); align-items: start; cursor: pointer; }

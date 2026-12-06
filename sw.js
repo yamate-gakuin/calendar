@@ -1,9 +1,9 @@
 // オフラインでも開けるようにする Service Worker
 // VERSION は build_data.py が中身に合わせて自動で書き換える（変わると古いキャッシュを捨てる）
-const VERSION = "6dd6c75f15";
+const VERSION = "a48096650b";
 const CACHE = `nyushi-${VERSION}`;
 const FILES = ["./", "index.html", "common.css", "app.js", "qr.js", "pwa.js", "universities.json",
-  "manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png", "icons/apple-touch-icon.png"];
+  "univ.html", "univ.js", "details.json", "manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png", "icons/apple-touch-icon.png"];
 
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES)).then(() => self.skipWaiting()));
